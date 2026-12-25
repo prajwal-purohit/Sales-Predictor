@@ -1,0 +1,17 @@
+{
+  "name": "Simple Linear Regression",
+  "estimator": "sklearn.linear_model.LinearRegression",
+  "feature": "TV",
+  "coefficient": 0.046407802128152764,
+  "intercept": 7.239459830751138,
+  "r2": 0.6714477229302764,
+  "mae": 2.2758809050205113,
+  "rmse": 2.9951613049072354,
+  "trainSize": 140,
+  "testSize": 60,
+  "randomState": 42,
+  "observedBudgetMin": 0.7,
+  "observedBudgetMax": 296.4,
+  "sourceSklearnVersion": "1.10.0",
+  "sourceSha256": "ef243f50dea296208a5b8eb2260b12359342080c3ddd7addbb6500e24d346d47"
+}
