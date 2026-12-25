@@ -1,97 +1,117 @@
-# Sales Predictor
+# SalesPredictor
 
-**A machine learning web application that forecasts sales from a television advertising budget.**
+**An end-to-end machine learning project for forecasting sales from television advertising expenditure.**
 
-Developed by **Prajwal Purohit** · 2026
+[Live Demo](https://prajwal-sales-predictor.vercel.app/) · [Model Overview](https://prajwal-sales-predictor.vercel.app/#model) · [Data Insights](https://prajwal-sales-predictor.vercel.app/#data) · [Training Notebook](Sales-Prediction-Linear-Regression.ipynb)
 
-This project brings an end-to-end advertising analysis and Simple Linear Regression model to a responsive, deployable web application. It combines exploratory data analysis, model evaluation and an interactive prediction interface.
+Developed by **Prajwal Purohit**.
 
-## Features
+## Project Overview
 
-- **Prediction:** Enter TV advertising spend in thousands of dollars, use presets or the interactive slider, and obtain predicted sales in thousands of units.
-- **Model overview:** View the fitted equation, training pipeline, evaluation metrics and model limitations.
-- **Data insights:** Explore a scatter plot, correlations and descriptive statistics from the original dataset.
-- **Modern interface:** Responsive light mode and pure-black AMOLED dark mode, with preference persistence, accessible navigation and interactive charts.
-- **Client-side inference:** Predictions use the exact coefficients from the trained model; no backend, paid API, Python server, or environment variables are needed for deployment.
+SalesPredictor connects exploratory data analysis, statistical modeling and frontend engineering in one reproducible project. A trained Simple Linear Regression model estimates sales volume from TV advertising expenditure. A responsive React application exposes the model through an interactive forecasting interface, explains its performance and visualizes the underlying dataset.
 
-## Technology stack
+The goal is to demonstrate a complete ML workflow: preparing data, training and evaluating a model, interpreting the result, and deploying a usable web application.
 
-| Layer | Technology |
-|---|---|
-| Research and training | Python, pandas, NumPy, scikit-learn, Matplotlib, Seaborn |
-| Web application | React, TypeScript, Vite |
-| Data visualization | Recharts |
-| Icons | Lucide React |
-| Testing | Vitest |
-| Hosting | Vercel |
+## Key Features
 
-## ML model
+- **Sales forecasting:** Enter a TV advertising budget, adjust it with a slider, compare forecasts and review recent predictions.
+- **Model transparency:** Inspect the fitted regression equation, training pipeline, held-out evaluation and limitations.
+- **Exploratory data analysis:** Interactive scatter plot, Pearson correlations and descriptive statistics for the Advertising dataset.
+- **Responsive experience:** Phone, tablet and desktop layouts with light mode and true-black AMOLED mode.
+- **Efficient inference:** Full-precision model parameters run directly in the browser, with no API costs or Python runtime dependencies.
+- **Input validation:** Invalid or negative values are rejected and extrapolation is clearly identified.
 
-The uploaded `sales_predictor.pkl` contains a **TV-only Simple Linear Regression** estimator. The notebook also experiments with multiple regression, but that model is not the saved estimator.
+## Machine Learning Workflow
 
 ```text
-Sales = 7.239459830751138 + 0.046407802128152764 × TV
+Advertising dataset → Data cleaning and EDA
+                    → Train/test split (70/30)
+                    → Simple Linear Regression
+                    → Held-out evaluation
+                    → Export fitted parameters
+                    → Browser inference → Vercel
 ```
 
-TV budget is measured in thousands of dollars; sales are measured in thousands of units.
-
-| Metric | Held-out test set |
+| Dataset detail | Value |
 |---|---:|
-| R² | 0.6714 |
-| MAE | 2.2759 |
-| RMSE | 2.9952 |
+| Observations | 200 |
+| Input advertising channels explored | TV, radio, newspaper |
+| Feature used in deployed model | TV |
 | Training observations | 140 |
 | Test observations | 60 |
+| Random state | 42 |
 
-The test split uses `test_size=0.3` and `random_state=42`. The predictions and metrics were independently checked against the supplied CSV; the fitted scores agree with the notebook's Simple Linear Regression results. R² measures explained variance, not prediction accuracy.
+The saved [model](sales_predictor.pkl) is a TV-only scikit-learn estimator. The notebook also studies multiple linear regression, but that is not the estimator deployed here.
 
-The browser implements the model's exact linear equation using the exported full-precision coefficients. The original pickle is retained separately for ML research and is **not executed or loaded at website runtime**. Changing the pickle requires updating the web model parameters and verifying the results again.
+### Model performance
 
-## Repository structure
+| Held-out metric | Value |
+|---|---:|
+| R² | 0.6714 |
+| Mean Absolute Error | 2.2759 |
+| Root Mean Squared Error | 2.9952 |
+
+R² represents explained variance, not prediction accuracy. MAE and RMSE are measured in thousands of sales units.
+
+The deployed application uses the exact fitted equation:
+
+```text
+Predicted Sales = 7.239459830751138 + 0.046407802128152764 × TV
+```
+
+TV expenditure is expressed in thousands of dollars and sales in thousands of units. For example, **$150,000** spent on TV advertising produces an estimate of **14.20 thousand units**. The original pickle is preserved for reproducibility; it is not deserialized at runtime.
+
+## Technology Stack
+
+| Area | Technologies |
+|---|---|
+| Data analysis | Python, pandas, NumPy, Matplotlib, Seaborn |
+| Machine learning | scikit-learn, Linear Regression |
+| Frontend | React, TypeScript, Vite |
+| Visualization | Recharts, Lucide React |
+| Quality | Vitest, TypeScript checking, responsive browser testing |
+| Deployment | Vercel, GitHub |
+
+## Repository Structure
 
 ```text
 Sales-Predictor/
 ├── Advertising.csv
 ├── Sales-Prediction-Linear-Regression.ipynb
+├── 11.14_Linear_Regression_Dataset.ipynb
 ├── sales_predictor.pkl
 ├── README.md
-├── .gitignore
 └── web/
     ├── public/
-    │   └── favicon.svg
     ├── src/
-    │   ├── components/      # Shared UI, navigation, charts and metrics
-    │   ├── data/            # Exported model parameters and chart data
-    │   ├── lib/             # Inference and validation utilities
-    │   ├── pages/           # Prediction, model overview and data insights
+    │   ├── components/       # Navigation, charts and shared UI
+    │   ├── data/             # Exported model and visualization data
+    │   ├── lib/              # Prediction, validation and session logic
+    │   ├── pages/            # Prediction, Model, Data Insights
     │   ├── App.tsx
     │   ├── main.tsx
     │   └── styles.css
-    ├── tests/
-    │   └── model.test.ts
-    ├── index.html
+    ├── tests/               # Inference and session unit tests
+    ├── README.md
     ├── package.json
     ├── package-lock.json
-    ├── tsconfig.json
-    ├── vite.config.ts
     └── vercel.json
 ```
 
-The original pickle, notebook and CSV are stored in the repository root **outside** the website folder. The app uses only its generated JSON assets, so Vercel does not need the original research files at runtime.
+The original notebooks, CSV and pickle remain at the repository root, outside the website application.
 
-## Run locally
+## Getting Started
 
-Install Node.js 22.12+ (22.x) or Node.js 24.x. From the extracted repository root:
+Requires Node.js 22.12+ (22.x) or Node.js 24.x.
 
 ```bash
-cd web
+git clone https://github.com/prajwal-purohit/Sales-Predictor.git
+cd Sales-Predictor/web
 npm ci
 npm run dev
 ```
 
-Open the local address printed in the terminal (usually http://localhost:5173).
-
-### Production build and tests
+Open the local address printed by Vite. To run tests and build for production:
 
 ```bash
 npm test
@@ -99,39 +119,31 @@ npm run build
 npm run preview
 ```
 
-The production files are built into `web/dist/`.
+See [web/README.md](web/README.md) for frontend architecture, model integration, and deployment settings.
 
-## Deploy on Vercel
+## Deployment
 
-1. Extract the ZIP. Open the extracted `Sales-Predictor` folder.
-2. Upload the **contents** of that folder to your GitHub repository, preserving the folder structure.
-3. In Vercel, choose **Add New → Project**, then import your GitHub repository.
-4. Configure the following settings before deploying:
+The application is deployed on [Vercel](https://prajwal-sales-predictor.vercel.app/). To deploy your own copy, import this repository and select the following settings:
 
 | Setting | Value |
 |---|---|
-| Framework preset | Vite |
+| Framework | Vite |
 | Root directory | `web` |
-| Node.js version | 24.x (or compatible 22.x) |
 | Install command | `npm ci` |
 | Build command | `npm run build` |
 | Output directory | `dist` |
 | Environment variables | None |
 
-5. Click **Deploy**. When complete, Vercel will supply a public URL.
-6. Use the deployed site to test a TV budget of 150; the forecast should be approximately **14.20 thousand units**.
-
-The `web/vercel.json` file includes the Vite build configuration. The most important setting is the **Root Directory: `web`**.
-
-Reference: [Vercel build configuration](https://vercel.com/docs/builds/configure-a-build).
-
 ## Limitations
 
-- The prediction is an estimate from a single-feature observational model, not a causal claim.
-- Radio and newspaper advertising are analyzed but are not inputs to the saved model.
-- Inputs outside the observed TV budget range ($0.7k–$296.4k) are flagged as extrapolation.
-- The reported metrics reflect one held-out test split; they are not a guarantee of future performance.
+- The model estimates sales using only TV advertising expenditure; it does not establish causation.
+- Predictions beyond the observed TV budget range ($0.7k–$296.4k) are extrapolations and may be unreliable.
+- The evaluation reflects a single held-out split and is not a guarantee of future results.
 
----
+## Author
+
+**Prajwal Purohit** — Machine Learning & Data Science
+
+[GitHub Profile](https://github.com/prajwal-purohit) · [Live Application](https://prajwal-sales-predictor.vercel.app/)
 
 @Prajwal 2026

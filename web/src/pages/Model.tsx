@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { ArrowRight, Braces, CheckCircle2, Code2, Database, FlaskConical, GitBranch, Info } from 'lucide-react';
+import { ArrowRight, Braces, CheckCircle2, Code2, Database, FlaskConical, GitBranch, Info, GitFork, ArrowUpRight, Globe, NotebookPen } from 'lucide-react';
 import { model, formatNumber } from '../lib/model';
 import Metrics from '../components/Metrics';
+import { project } from '../lib/project';
 const TrendChart = lazy(() => import('../components/TrendChart'));
 
 export default function ModelPage() {
@@ -14,5 +15,13 @@ export default function ModelPage() {
     <section className="metrics-section"><div className="section-heading"><div><h2>Test-set evaluation</h2><p>Metrics verified using the original CSV and fitted coefficients.</p></div></div><Metrics/></section>
     <section className="panel trend-panel"><div className="section-heading"><div><h2>Interpreting the coefficient</h2><p>For every additional $1,000 spent on TV advertising, estimated sales increase by about 46 units.</p></div></div><Suspense fallback={<div className="chart-loading" role="status">Loading chart…</div>}><TrendChart budget={150}/></Suspense></section>
     <section className="panel note-panel"><Info size={23}/><div><h2>Scope and limitations</h2><p>This is an observational, single-feature model, not evidence of causality. Radio and newspaper were explored in the notebook but are not part of the saved pickle. Forecasts beyond the observed data range may be unreliable. The R² score measures explained variance, not percentage prediction accuracy.</p></div></section>
+    <section className="panel resources-panel">
+      <div className="section-heading"><div><h2>Project resources</h2><p>Explore the implementation, training notebook and deployed application.</p></div></div>
+      <div className="resource-grid">
+        <a href={project.repository} target="_blank" rel="noopener noreferrer" className="resource-link"><div className="resource-icon"><GitFork size={21}/></div><div><strong>GitHub repository</strong><span>Source code and research files</span></div><ArrowUpRight size={17} className="resource-arrow"/></a>
+        <a href={project.website} target="_blank" rel="noopener noreferrer" className="resource-link"><div className="resource-icon"><Globe size={21}/></div><div><strong>Live website</strong><span>Production deployment on Vercel</span></div><ArrowUpRight size={17} className="resource-arrow"/></a>
+        <a href={project.repository + '/blob/main/Sales-Prediction-Linear-Regression.ipynb'} target="_blank" rel="noopener noreferrer" className="resource-link"><div className="resource-icon"><NotebookPen size={21}/></div><div><strong>Training notebook</strong><span>Data exploration and evaluation</span></div><ArrowUpRight size={17} className="resource-arrow"/></a>
+      </div>
+    </section>
   </>;
 }
