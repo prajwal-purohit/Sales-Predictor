@@ -1,149 +1,142 @@
-# SalesPredictor
+# Sales Predictor — Machine Learning
 
-**An end-to-end machine learning project for forecasting sales from television advertising expenditure.**
+**Advertising expenditure analysis, exploratory data analysis and sales prediction using linear regression.**
 
-[Live Demo](https://prajwal-sales-predictor.vercel.app/) · [Model Overview](https://prajwal-sales-predictor.vercel.app/#model) · [Data Insights](https://prajwal-sales-predictor.vercel.app/#data) · [Training Notebook](Sales-Prediction-Linear-Regression.ipynb)
+A data science project investigating the relationship between advertising budgets and sales volume. The analysis compares Simple Linear Regression with Multiple Linear Regression to assess how individual and combined advertising channels contribute to sales prediction.
 
-Developed by **Prajwal Purohit**.
+[Dataset](Advertising.csv) · [ML Notebook](Sales-Prediction-Linear-Regression.ipynb) · [Trained Model](sales_predictor.pkl)
 
-## Project Overview
+## Objective
 
-SalesPredictor connects exploratory data analysis, statistical modeling and frontend engineering in one reproducible project. A trained Simple Linear Regression model estimates sales volume from TV advertising expenditure. A responsive React application exposes the model through an interactive forecasting interface, explains its performance and visualizes the underlying dataset.
+- Analyse the distribution and statistical relationships of advertising expenditure and sales.
+- Identify the most informative individual advertising feature through exploratory data analysis.
+- Train and compare single-feature and multiple-feature regression models.
+- Evaluate predictive performance on unseen data and interpret regression coefficients and residuals.
 
-The goal is to demonstrate a complete ML workflow: preparing data, training and evaluating a model, interpreting the result, and deploying a usable web application.
+## Dataset
 
-## Key Features
+The [Advertising dataset](Advertising.csv) contains **200 observations** across three advertising channels and one continuous target.
 
-- **Sales forecasting:** Enter a TV advertising budget, adjust it with a slider, compare forecasts and review recent predictions.
-- **Model transparency:** Inspect the fitted regression equation, training pipeline, held-out evaluation and limitations.
-- **Exploratory data analysis:** Interactive scatter plot, Pearson correlations and descriptive statistics for the Advertising dataset.
-- **Responsive experience:** Phone, tablet and desktop layouts with light mode and true-black AMOLED mode.
-- **Efficient inference:** Full-precision model parameters run directly in the browser, with no API costs or Python runtime dependencies.
-- **Input validation:** Invalid or negative values are rejected and extrapolation is clearly identified.
+| Variable | Role | Unit |
+| :--- | :--- | :--- |
+| TV | Predictor | Thousands of dollars |
+| Radio | Predictor | Thousands of dollars |
+| Newspaper | Predictor | Thousands of dollars |
+| Sales | Target | Thousands of units |
 
-## Machine Learning Workflow
+**Data preparation:** Removed the redundant index column, standardised column names, examined data types and checked for missing values. All four numerical columns contain 200 non-null values.
 
-```text
-Advertising dataset → Data cleaning and EDA
-                    → Train/test split (70/30)
-                    → Simple Linear Regression
-                    → Held-out evaluation
-                    → Export fitted parameters
-                    → Browser inference → Vercel
-```
+## Exploratory Data Analysis
 
-| Dataset detail | Value |
-|---|---:|
-| Observations | 200 |
-| Input advertising channels explored | TV, radio, newspaper |
-| Feature used in deployed model | TV |
-| Training observations | 140 |
-| Test observations | 60 |
-| Random state | 42 |
+The notebook uses descriptive statistics, histograms with KDE curves, boxplots, scatter plots with regression lines, a Pearson correlation heatmap and pair plots to examine distributions, potential outliers and relationships.
 
-The saved [model](sales_predictor.pkl) is a TV-only scikit-learn estimator. The notebook also studies multiple linear regression, but that is not the estimator deployed here.
+| Variable | Mean | Standard deviation | Min | Max |
+| :--- | ---: | ---: | ---: | ---: |
+| TV | 147.04 | 85.85 | 0.70 | 296.40 |
+| Radio | 23.26 | 14.85 | 0.00 | 49.60 |
+| Newspaper | 30.55 | 21.78 | 0.30 | 114.00 |
+| Sales | 14.02 | 5.22 | 1.60 | 27.00 |
 
-### Model performance
+### Correlation with sales
 
-| Held-out metric | Value |
-|---|---:|
-| R² | 0.6714 |
-| Mean Absolute Error | 2.2759 |
-| Root Mean Squared Error | 2.9952 |
+| Advertising channel | Pearson correlation | Interpretation |
+| :--- | ---: | :--- |
+| TV | 0.782 | Strongest positive linear association |
+| Radio | 0.576 | Moderate positive association |
+| Newspaper | 0.228 | Weak positive association |
 
-R² represents explained variance, not prediction accuracy. MAE and RMSE are measured in thousands of sales units.
+TV is the strongest individual linear predictor in this dataset. Radio provides additional predictive information, while newspaper expenditure shows a weaker marginal association with sales. Correlation does not establish causation.
 
-The deployed application uses the exact fitted equation:
+## Machine Learning Methodology
 
 ```text
-Predicted Sales = 7.239459830751138 + 0.046407802128152764 × TV
+Data acquisition → Data cleaning → Exploratory data analysis
+     → Train-test split → Model training → Performance evaluation
+     → Residual diagnostics → Coefficient interpretation
 ```
 
-TV expenditure is expressed in thousands of dollars and sales in thousands of units. For example, **$150,000** spent on TV advertising produces an estimate of **14.20 thousand units**. The original pickle is preserved for reproducibility; it is not deserialized at runtime.
+Both models use scikit-learn's `LinearRegression` (ordinary least squares) and the same reproducible **70:30 train-test split** with `random_state=42`.
 
-## Technology Stack
+| Configuration | Value |
+| :--- | :--- |
+| Training set | 140 observations |
+| Testing set | 60 observations |
+| Simple Linear Regression | TV only |
+| Multiple Linear Regression | TV, Radio and Newspaper |
+| Target variable | Sales |
 
-| Area | Technologies |
-|---|---|
-| Data analysis | Python, pandas, NumPy, Matplotlib, Seaborn |
-| Machine learning | scikit-learn, Linear Regression |
-| Frontend | React, TypeScript, Vite |
-| Visualization | Recharts, Lucide React |
-| Quality | Vitest, TypeScript checking, responsive browser testing |
-| Deployment | Vercel, GitHub |
-
-## Repository Structure
+### Simple Linear Regression
 
 ```text
-Sales-Predictor/
-├── Advertising.csv
-├── Sales-Prediction-Linear-Regression.ipynb
-├── 11.14_Linear_Regression_Dataset.ipynb
-├── sales_predictor.pkl
-├── README.md
-└── web/
-    ├── public/
-    ├── src/
-    │   ├── components/       # Navigation, charts and shared UI
-    │   ├── data/             # Exported model and visualization data
-    │   ├── lib/              # Prediction, validation and session logic
-    │   ├── pages/            # Prediction, Model, Data Insights
-    │   ├── App.tsx
-    │   ├── main.tsx
-    │   └── styles.css
-    ├── tests/               # Inference and session unit tests
-    ├── README.md
-    ├── package.json
-    ├── package-lock.json
-    └── vercel.json
+Predicted Sales = 7.2395 + 0.0464 × TV
 ```
 
-The original notebooks, CSV and pickle remain at the repository root, outside the website application.
+The fitted slope indicates that each additional $1,000 of TV advertising expenditure is associated with approximately 46 additional predicted sales units. The intercept is the estimated sales volume at zero TV spend, not a guaranteed baseline.
 
-## Getting Started
+### Multiple Linear Regression
 
-Requires Node.js 22.12+ (22.x) or Node.js 24.x.
+```text
+Predicted Sales = 2.7089 + 0.0441 × TV + 0.1993 × Radio + 0.0069 × Newspaper
+```
+
+Each coefficient describes the estimated change in sales (in thousands of units) per additional thousand dollars of channel expenditure, holding the other included predictors constant. These are predictive associations rather than causal effects.
+
+## Model Evaluation
+
+Metrics are calculated on the same 60 held-out observations.
+
+| Metric | Simple Linear Regression | Multiple Linear Regression |
+| :--- | ---: | ---: |
+| R² | 0.6714 | **0.8609** |
+| Mean Absolute Error (MAE) | 2.2759 | **1.5117** |
+| Root Mean Squared Error (RMSE) | 2.9952 | **1.9485** |
+
+The multiple regression model achieves lower prediction errors and explains more variation in test-set sales than the TV-only model. R² measures explained variance, not classification accuracy; MAE and RMSE are in thousands of sales units.
+
+### Residual Analysis
+
+Multiple Linear Regression diagnostics include actual-versus-predicted plots, residuals versus fitted values, a residual histogram and a Q–Q plot. The Shapiro–Wilk test reports a statistic of **0.9257** and a p-value of **0.0013**, providing evidence against residual normality at the 5% significance level. This limits normal-theory inference and motivates further model assessment.
+
+## Key Findings
+
+- TV has the strongest marginal correlation with sales among the three channels.
+- Including radio and newspaper together with TV improves held-out predictive performance.
+- Newspaper has a comparatively small fitted coefficient in the multivariate model.
+- A single train-test split and the observed residual distribution warrant caution. Cross-validation, alternative specifications and additional data are useful next steps.
+- Extrapolating beyond the observed advertising expenditure ranges may produce unreliable estimates.
+
+## Tools & Libraries
+
+Python · Jupyter Notebook · pandas · NumPy · Matplotlib · Seaborn · SciPy · scikit-learn · pickle
+
+## ML Resources
+
+| File | Purpose |
+| :--- | :--- |
+| [Advertising.csv](Advertising.csv) | Original advertising dataset |
+| [Sales-Prediction-Linear-Regression.ipynb](Sales-Prediction-Linear-Regression.ipynb) | Data preparation, EDA, model training, evaluation and diagnostics |
+| [sales_predictor.pkl](sales_predictor.pkl) | Serialized TV-only regression estimator |
+
+## Reproduce the Analysis
 
 ```bash
 git clone https://github.com/prajwal-purohit/Sales-Predictor.git
-cd Sales-Predictor/web
-npm ci
-npm run dev
+cd Sales-Predictor
+python -m pip install jupyterlab pandas numpy matplotlib seaborn scipy scikit-learn
+jupyter lab
 ```
 
-Open the local address printed by Vite. To run tests and build for production:
+Open the training notebook and run through the analysis and model evaluation cells. To regenerate the TV-only estimator after fitting `slr`, use:
 
-```bash
-npm test
-npm run build
-npm run preview
+```python
+import pickle
+
+with open("sales_predictor.pkl", "wb") as file:
+    pickle.dump(slr, file)
 ```
 
-See [web/README.md](web/README.md) for frontend architecture, model integration, and deployment settings.
+Only load pickle files from trusted sources. Use the same scikit-learn version as the original model for reliable deserialization.
 
-## Deployment
+---
 
-The application is deployed on [Vercel](https://prajwal-sales-predictor.vercel.app/). To deploy your own copy, import this repository and select the following settings:
-
-| Setting | Value |
-|---|---|
-| Framework | Vite |
-| Root directory | `web` |
-| Install command | `npm ci` |
-| Build command | `npm run build` |
-| Output directory | `dist` |
-| Environment variables | None |
-
-## Limitations
-
-- The model estimates sales using only TV advertising expenditure; it does not establish causation.
-- Predictions beyond the observed TV budget range ($0.7k–$296.4k) are extrapolations and may be unreliable.
-- The evaluation reflects a single held-out split and is not a guarantee of future results.
-
-## Author
-
-**Prajwal Purohit** — Machine Learning & Data Science
-
-[GitHub Profile](https://github.com/prajwal-purohit) · [Live Application](https://prajwal-sales-predictor.vercel.app/)
-
-@Prajwal 2026
+**Prajwal Purohit** · [GitHub](https://github.com/prajwal-purohit)
