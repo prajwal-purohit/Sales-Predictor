@@ -1,55 +1,31 @@
-# SalesPredictor Web Application
+# SalesPredictor — Model Reference
 
-A React and TypeScript single-page application for interactive inference and exploration of the trained sales regression model.
+The project analyses advertising expenditure and sales volume using exploratory data analysis and linear regression. For the complete scientific methodology, model comparison, statistical findings and reproduction instructions, see the [main project README](../README.md).
 
-**Production:** [prajwal-sales-predictor.vercel.app](https://prajwal-sales-predictor.vercel.app/)
+## Machine Learning Resources
 
-## Architecture
+- [Advertising dataset](../Advertising.csv): 200 observations covering TV, radio, newspaper and sales.
+- [Training notebook](../Sales-Prediction-Linear-Regression.ipynb): data preparation, distributions, correlations, regression models and diagnostics.
+- [Saved estimator](../sales_predictor.pkl): TV-only Simple Linear Regression.
+- [Model parameters](src/data/model.json): full-precision fitted coefficients and evaluation metrics.
+- [Dataset statistics](src/data/dataset.json): derived data points and descriptive statistics.
 
-- `src/pages/` — Prediction, About the Model and Data Insights views.
-- `src/components/` — Shared layout, theme controls, metrics and chart components.
-- `src/lib/model.ts` — Validates TV budgets and evaluates the fitted regression equation.
-- `src/data/model.json` — Full-precision coefficients and held-out evaluation metadata.
-- `src/data/dataset.json` — Derived chart points and descriptive statistics from the CSV.
-- `src/lib/session.ts` — Validated tab-local forecast history and saved input.
-- `src/lib/project.ts` — Repository and production links.
-- `tests/` — Regression inference and session restoration tests.
+## Model Specification
 
-The website has three hash-based routes: `#prediction`, `#model` and `#data`. Chart code and secondary pages are lazy-loaded; the regression chart is memoized. No external API or account is required. Theme preference is saved locally and recent forecasts are retained only in the browser tab's session storage.
+The TV-only model estimates sales (thousands of units) from TV advertising expenditure (thousands of dollars):
 
-## Development
-
-Use Node.js 22.12+ (22.x) or Node.js 24.x.
-
-```bash
-npm ci
-npm run dev
-npm test
-npm run build
-npm run preview
+```text
+Predicted Sales = 7.239459830751138 + 0.046407802128152764 × TV
 ```
 
-The production build performs TypeScript validation and generates static output in `dist/`.
+The model was trained on 140 observations and evaluated on 60 held-out observations using a fixed random state of 42.
 
-## Model Integration
+| Evaluation metric | Value |
+| :--- | ---: |
+| R² | 0.6714 |
+| MAE | 2.2759 |
+| RMSE | 2.9952 |
 
-The app implements the exact one-feature linear regression equation, rather than loading a pickle in the browser. It was checked against the original training data using the same held-out split. If the model is retrained, update `src/data/model.json`, update the accompanying evaluation and verification fixtures, and rerun the tests before deployment.
+MAE and RMSE are in thousands of sales units. R² represents explained variance rather than prediction accuracy. The notebook also compares this baseline against Multiple Linear Regression using all three advertising channels.
 
-Avoid loading any untrusted pickle file. The website does not execute pickle files at runtime.
-
-## Accessibility and Responsive Design
-
-The interface supports keyboard navigation, labeled form controls, visible focus states, reduced-motion preferences, mobile number entry, responsive charts and horizontally scrollable tables on smaller devices. Light and true-black AMOLED themes are available.
-
-## Vercel Configuration
-
-| Setting | Value |
-|---|---|
-| Root directory (in repository) | `web` |
-| Framework | Vite |
-| Node.js | 24.x or compatible 22.x |
-| Install | `npm ci` |
-| Build | `npm run build` |
-| Output | `dist` |
-
-The `vercel.json` file configures the build. The original CSV, notebook and pickle are preserved outside this folder and are not required by the deployed site.
+When retraining, recalculate fitted parameters, held-out metrics and derived dataset statistics together. Avoid loading untrusted pickle files.
